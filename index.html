@@ -1808,6 +1808,68 @@ html body footer .footer-divider-dot { background: var(--text-accent); opacity: 
     :root { --glass-bg: rgba(24, 32, 54, .94); --glass-bg-hover: rgba(32, 42, 68, .96); --bar-bg: rgba(14, 20, 36, .94); --sidebar-bg: rgba(14, 20, 36, .97); --glass-blur: none; }
     body.light-theme { --glass-bg: rgba(255, 255, 255, .94); --glass-bg-hover: rgba(255, 255, 255, .98); --bar-bg: rgba(255, 255, 255, .94); --sidebar-bg: rgba(255, 255, 255, .97); --glass-blur: none; }
 }
+
+/* =====================================================================
+   KPI — penyempurnaan tampilan (lapisan terakhir)
+   Hanya mengubah gaya kartu KPI. Markup, ID, dan fungsi tidak berubah.
+   Ikon dan garis atas berwarna hanya dipakai untuk menandai status
+   (oranye = perlu perhatian, merah = insiden); sisanya netral.
+   ===================================================================== */
+html body #main-dashboard .stat-card .stat-icon { color: rgb(var(--ac)); background: rgba(var(--ac), .14); border: 0; box-shadow: inset 0 0 0 1px rgba(var(--ac), .30); }
+html body #main-dashboard .stat-card .stat-label { color: var(--text-muted); font-weight: 500; font-size: .8rem; letter-spacing: .005em; }
+html body #main-dashboard .stat-card .stat-value { font-weight: 600; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+html body #main-dashboard .stat-card .stat-sub { color: var(--text-muted); font-weight: 500; }
+html body #main-dashboard .stat-card .stat-sub i { opacity: .55; transition: transform .25s var(--ease), opacity .25s var(--ease); }
+html body #main-dashboard .stat-card:hover .stat-sub i { transform: translateX(3px); opacity: 1; }
+html body #main-dashboard .stat-card:is(.orange, .red) { box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(var(--ac), .55); }
+html body #main-dashboard .stat-card:is(.orange, .red):hover { box-shadow: var(--glass-shadow-hover), inset 0 1px 0 rgba(var(--ac), .75); }
+
+@media (min-width: 900px) {
+    html body #main-dashboard .dashboard-stats { gap: 12px; }
+    html body #main-dashboard .stat-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; min-height: 72px; border-radius: 18px; }
+    html body #main-dashboard .stat-card .stat-icon { width: 38px; height: 38px; border-radius: 12px; font-size: .95rem; box-shadow: none; }
+    html body #main-dashboard .stat-card .stat-label { margin-bottom: 2px; font-size: .76rem; }
+    html body #main-dashboard .stat-card .stat-value { font-size: 1.55rem; line-height: 1.05; }
+    html body #main-dashboard .stat-card .stat-sub { margin-top: 3px; font-size: .68rem; }
+}
+
+/* ---------- Susunan grid: semua kartu satu lebar, tepi sejajar antarbaris ---------- */
+html body #main-dashboard .dashboard-stats { align-items: stretch; }
+
+/* 1100–1199px: 3 x 3 */
+@media (min-width: 1100px) and (max-width: 1199px) {
+    html body #main-dashboard .dashboard-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html body #main-dashboard .dashboard-stats .stat-card,
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(n+6) { grid-column: auto; }
+}
+
+/* 1200–1879px: baris 1 = orang & keamanan (4 kartu, di tengah); baris 2 = pengadaan (2) + produksi & pengiriman (3) */
+@media (min-width: 1200px) {
+    html body #main-dashboard .dashboard-stats { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+    html body #main-dashboard .dashboard-stats .stat-card,
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(n+6) { grid-column: span 2; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(1) { grid-column: 2 / span 2; }
+}
+
+/* ≥1880px: satu baris, 3 kelompok dipisah celah lebih lebar: [4 orang & keamanan] [2 pengadaan] [3 produksi & pengiriman] */
+@media (min-width: 1880px) {
+    html body #main-dashboard .dashboard-stats { grid-template-columns: repeat(4, minmax(0, 1fr)) 12px repeat(2, minmax(0, 1fr)) 12px repeat(3, minmax(0, 1fr)); }
+    html body #main-dashboard .dashboard-stats .stat-card { grid-row: 1; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(1) { grid-column: 1; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(2) { grid-column: 2; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(3) { grid-column: 3; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(4) { grid-column: 4; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(5) { grid-column: 6; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(6) { grid-column: 7; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(7) { grid-column: 9; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(8) { grid-column: 10; }
+    html body #main-dashboard .dashboard-stats .stat-card:nth-child(9) { grid-column: 11; }
+    html body #main-dashboard .stat-card { gap: 12px; padding: 12px 14px; }
+    html body #main-dashboard .stat-card .stat-icon { width: 36px; height: 36px; border-radius: 11px; font-size: .9rem; }
+    html body #main-dashboard .stat-card .stat-value { font-size: 1.5rem; }
+    html body #main-dashboard .stat-card .stat-sub { font-size: .66rem; }
+    html body #main-dashboard .stat-card .stat-sub i { display: none; }
+}
     </style>
 </head>
 <body class="light-theme" oncontextmenu="return false;">
@@ -1987,12 +2049,12 @@ html body footer .footer-divider-dot { background: var(--text-accent); opacity: 
             <div class="stat-card blue" role="link" tabindex="0" title="Buka HR System" onclick="window._lNch('https://murindasentrabaja.github.io/HR-System/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></div><div class="stat-info"><div class="stat-label">Karyawan</div><div class="stat-value" id="stat-karyawan">0</div><div class="stat-sub">HR System<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
             <div class="stat-card blue" role="link" tabindex="0" title="Buka Security Guard" onclick="window._lNch('https://murindasentrabaja.github.io/Security-Guard/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-id-badge"></i></div><div class="stat-info"><div class="stat-label">Tamu Aktif</div><div class="stat-value" id="stat-tamu-aktif">0</div><div class="stat-sub">Security Guard<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
             <div class="stat-card blue" role="link" tabindex="0" title="Buka Security Guard" onclick="window._lNch('https://murindasentrabaja.github.io/Security-Guard/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-car"></i></div><div class="stat-info"><div class="stat-label">Kendaraan Aktif</div><div class="stat-value" id="stat-kendaraan-aktif">0</div><div class="stat-sub">Security Guard<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
+            <div class="stat-card red" role="link" tabindex="0" title="Buka HSE" onclick="window._lNch('https://murindasentrabaja.github.io/HSE/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="stat-info"><div class="stat-label">Total Insiden</div><div class="stat-value" id="stat-insiden">0</div><div class="stat-sub">HSE<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
             <div class="stat-card blue" role="link" tabindex="0" title="Buka Purchase Order" onclick="window._lNch('https://murindasentrabaja.github.io/Purchase-Order/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></div><div class="stat-info"><div class="stat-label">Purchase Order</div><div class="stat-value" id="stat-po">0</div><div class="stat-sub">Purchase Order<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
             <div class="stat-card orange" role="link" tabindex="0" title="Buka SPP" onclick="window._lNch('https://murindasentrabaja.github.io/SPP/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-clock"></i></div><div class="stat-info"><div class="stat-label">SPP Belum Datang</div><div class="stat-value" id="stat-spp">0</div><div class="stat-sub">SPP<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
-            <div class="stat-card blue" role="link" tabindex="0" title="Buka Portal Delivery" onclick="window._lNch('https://murindasentrabaja.github.io/Portal-Delivery/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-truck"></i></div><div class="stat-info"><div class="stat-label">Pengiriman</div><div class="stat-value" id="stat-pengiriman">0</div><div class="stat-sub">Portal Delivery<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
-            <div class="stat-card blue" role="link" tabindex="0" title="Buka Production Tracking" onclick="window._lNch('https://murindasentrabaja.github.io/Production-Tracking/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></div><div class="stat-info"><div class="stat-label">Stok Produksi</div><div class="stat-value" id="stat-stok">0</div><div class="stat-sub">Production Tracking<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
             <div class="stat-card blue" role="link" tabindex="0" title="Buka Production Tracking" onclick="window._lNch('https://murindasentrabaja.github.io/Production-Tracking/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-clipboard-check"></i></div><div class="stat-info"><div class="stat-label">Jumlah LKP</div><div class="stat-value" id="stat-lkp">0</div><div class="stat-sub">Production Tracking<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
-            <div class="stat-card red" role="link" tabindex="0" title="Buka HSE" onclick="window._lNch('https://murindasentrabaja.github.io/HSE/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></div><div class="stat-info"><div class="stat-label">Total Insiden</div><div class="stat-value" id="stat-insiden">0</div><div class="stat-sub">HSE<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
+            <div class="stat-card blue" role="link" tabindex="0" title="Buka Production Tracking" onclick="window._lNch('https://murindasentrabaja.github.io/Production-Tracking/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-boxes-stacked"></i></div><div class="stat-info"><div class="stat-label">Stok Produksi</div><div class="stat-value" id="stat-stok">0</div><div class="stat-sub">Production Tracking<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
+            <div class="stat-card blue" role="link" tabindex="0" title="Buka Portal Delivery" onclick="window._lNch('https://murindasentrabaja.github.io/Portal-Delivery/')"><div class="stat-icon" aria-hidden="true"><i class="fa-solid fa-truck"></i></div><div class="stat-info"><div class="stat-label">Pengiriman</div><div class="stat-value" id="stat-pengiriman">0</div><div class="stat-sub">Portal Delivery<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div></div></div>
         </section>
 
         <section class="charts-section" aria-label="Data Analytics Charts">
