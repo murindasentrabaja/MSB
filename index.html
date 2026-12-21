@@ -16,6 +16,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <script>(function(){try{var q="(max-width: 820px), (hover: none) and (pointer: coarse) and (max-width: 1100px)",m=window.matchMedia(q);window.__msbMobile=m.matches;document.documentElement.classList.toggle("msb-mobile",m.matches);}catch(e){window.__msbMobile=false;}})();</script>
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+    <link rel="preconnect" href="https://script.google.com">
+    <link rel="preconnect" href="https://script.googleusercontent.com">
     <script>
         (function(){const d=window.location.hostname;const a=['murindasentrabaja.github.io','localhost','127.0.0.1',''];if(!a.includes(d)){document.documentElement.innerHTML='<body style="background:#000;color:#fff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;"><h1>Akses Ditolak: Domain Tidak Valid</h1></body>';window.stop();}if(window.location.protocol==='http:'&&d!=='localhost'&&d!=='127.0.0.1'&&d!==''){window.location.replace(window.location.href.replace('http:','https:'));}})();
     </script>
@@ -2351,8 +2355,10 @@ html body #main-dashboard .dashboard-stats { align-items: stretch; }
             // Resolusi adaptif: layar 4K / retina mendapat foto sampai 3840px, koneksi hemat data tetap ringan.
             const saveData = !!(navigator.connection && navigator.connection.saveData);
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const W = saveData ? 1920 : Math.min(3840, Math.max(1920, Math.round(Math.max(screen.width, screen.height) * dpr / 160) * 160));
-            const IMG_PARAMS = '?auto=format&fit=crop&w=' + W + '&q=' + (saveData ? 72 : 85);
+            const slowNet = !!(navigator.connection && /^(slow-2g|2g|3g)$/.test(navigator.connection.effectiveType || ''));
+            const lowData = saveData || slowNet;
+            const W = window.__msbMobile ? (lowData ? 800 : 1280) : (saveData ? 1920 : Math.min(3840, Math.max(1920, Math.round(Math.max(screen.width, screen.height) * dpr / 160) * 160)));
+            const IMG_PARAMS = '?auto=format&fit=crop&w=' + W + '&q=' + (window.__msbMobile ? (lowData ? 60 : 72) : (saveData ? 72 : 85));
 
             const layerA = document.getElementById('nature-bg-a');
             const layerB = document.getElementById('nature-bg-b');
@@ -2365,7 +2371,7 @@ html body #main-dashboard .dashboard-stats { align-items: stretch; }
             if (!layerA || !layerB) return;
 
             // ---- Scene 3D live (Canvas 2D, proyeksi perspektif, tajam di resolusi layar apa pun) ----
-            const SCENE_OK = !!g && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && (navigator.hardwareConcurrency || 4) > 2 && !saveData;
+            const SCENE_OK = !!g && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && (navigator.hardwareConcurrency || 4) > 2 && !saveData && !window.__msbMobile;
             const R = Math.random, TAU = Math.PI * 2;
             function bgFill(c, w, h, c0, c1){ const r = c.createRadialGradient(w/2, h*.45, 0, w/2, h/2, Math.max(w, h)*.75); r.addColorStop(0, c0); r.addColorStop(1, c1); c.fillStyle = r; c.fillRect(0, 0, w, h); }
             function rot(x, y, z, ax, ay){ const c = Math.cos(ay), s = Math.sin(ay); const X = x*c + z*s; let Z = -x*s + z*c; const c2 = Math.cos(ax), s2 = Math.sin(ax); const Y = y*c2 - Z*s2; Z = y*s2 + Z*c2; return [X, Y, Z]; }
@@ -2533,7 +2539,7 @@ html body #main-dashboard .dashboard-stats { align-items: stretch; }
             window._nextNatureBg = function(){ applyBackground(drawNext(), 0); };
 
             // Tampilkan latar pertama begitu skrip siap
-            applyBackground(drawNext());
+            if (window.__msbMobile && document.readyState !== 'complete') { addEventListener('load', function(){ setTimeout(function(){ applyBackground(drawNext()); }, 300); }, { once: true }); } else { applyBackground(drawNext()); }
         })();
 
         // --- EFEK OVERLAY BARU: RIPPLE ALA iOS SAAT KLIK/TAP ---
@@ -2832,13 +2838,13 @@ html body #main-dashboard .dashboard-stats { align-items: stretch; }
                     plugins: {
                         legend: {
                             position: 'right',
-                            labels: { color: textColor, usePointStyle: true, pointStyle: 'circle', font: { family: 'Inter', size: 11 } }
+                            labels: { color: textColor, usePointStyle: true, pointStyle: 'circle', font: { family: 'Inter', size: window.__msbMobile ? 12 : 11 } }
                         },
                         tooltip: { backgroundColor: 'rgba(10,14,28,0.92)', titleColor: '#FFFFFF', bodyColor: 'rgba(255,255,255,0.9)', titleFont: {family: 'Inter', weight: '700'}, bodyFont: {family: 'Inter'}, padding: 10, cornerRadius: 10, borderColor: 'rgba(255,255,255,0.08)', borderWidth: 1 }
                     },
                     cutout: '72%',
                     layout: { padding: 6 },
-                    animation: { animateRotate: true, animateScale: true, duration: 1700, easing: 'easeOutQuart' }
+                    animation: { animateRotate: true, animateScale: true, duration: window.__msbMobile ? 900 : 1700, easing: 'easeOutQuart' }
                 }
             });
 
@@ -2894,7 +2900,7 @@ html body #main-dashboard .dashboard-stats { align-items: stretch; }
                     responsive: true,
                     maintainAspectRatio: false,
                     interaction: { mode: 'index', intersect: false },
-                    animation: { duration: 1500, easing: 'easeOutQuart', delay: (c) => (c.type === 'data' && c.mode === 'default') ? c.dataIndex * 75 + c.datasetIndex * 150 : 0 },
+                    animation: { duration: window.__msbMobile ? 900 : 1500, easing: 'easeOutQuart', delay: (c) => (c.type === 'data' && c.mode === 'default') ? c.dataIndex * (window.__msbMobile ? 30 : 75) + c.datasetIndex * (window.__msbMobile ? 60 : 150) : 0 },
                     plugins: {
                         legend: {
                             position: 'top',
@@ -2902,14 +2908,14 @@ html body #main-dashboard .dashboard-stats { align-items: stretch; }
                                 color: textColor,
                                 usePointStyle: true, 
                                 pointStyle: 'circle', 
-                                font: { family: 'Inter', size: 11 }
+                                font: { family: 'Inter', size: window.__msbMobile ? 12 : 11 }
                             }
                         },
                         tooltip: { backgroundColor: 'rgba(10,14,28,0.92)', titleColor: '#FFFFFF', bodyColor: 'rgba(255,255,255,0.9)', padding: 10, cornerRadius: 10, titleFont: {family: 'Inter', weight: '700'}, bodyFont: {family: 'Inter'}, borderColor: 'rgba(255,255,255,0.08)', borderWidth: 1 }
                     },
                     scales: {
-                        y: { grid: { color: gridColor }, ticks: { color: tickColor, font: {family: 'Inter', size: 10} } },
-                        x: { grid: { display: false }, ticks: { color: tickColor, font: {family: 'Inter', size: 10} } }
+                        y: { grid: { color: gridColor }, ticks: { color: tickColor, font: {family: 'Inter', size: window.__msbMobile ? 11 : 10} } },
+                        x: { grid: { display: false }, ticks: { color: tickColor, font: {family: 'Inter', size: window.__msbMobile ? 11 : 10} } }
                     }
                 }
             });
@@ -3316,7 +3322,7 @@ html body #main-dashboard .dashboard-stats { align-items: stretch; }
         const isTyping = t => !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
 
         /* ---------- Pengaturan tersimpan ---------- */
-        const S = { auto: !!store.get('auto', false), hud: store.get('hud', true) !== false, idle: store.get('idle', true) !== false, perf: store.get('perf', 'auto'), mode: store.get('mode', 'standar') === 'ekspresif' ? 'ekspresif' : 'standar' };
+        const S = { auto: !!store.get('auto', false), hud: store.get('hud', true) !== false, idle: store.get('idle', !window.__msbMobile) !== false, perf: store.get('perf', 'auto'), mode: store.get('mode', 'standar') === 'ekspresif' ? 'ekspresif' : 'standar' };
         if (['auto', 'lite', 'full'].indexOf(S.perf) < 0) S.perf = 'auto';
         let autoLite = !!store.get('perf_auto_lite', false);
 
@@ -3473,7 +3479,7 @@ html body #main-dashboard .dashboard-stats { align-items: stretch; }
 
         /* ---------- Parallax latar ---------- */
         safe('parallax', () => {
-            if (REDUCED) return; const layer = $('.nature-bg-layer'); if (!layer) return;
+            if (REDUCED || window.__msbMobile) return; const layer = $('.nature-bg-layer'); if (!layer) return;
             let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
             const frame = () => { raf = 0; if (window.__msbLite) return; cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08; layer.style.setProperty('--px', cx.toFixed(2) + 'px'); layer.style.setProperty('--py', cy.toFixed(2) + 'px'); if (Math.abs(tx - cx) > 0.05 || Math.abs(ty - cy) > 0.05) raf = requestAnimationFrame(frame); };
             const set = (nx, ny) => { const R = Math.min(14, innerWidth * 0.025); tx = -nx * R; ty = -ny * R; if (!raf) raf = requestAnimationFrame(frame); };
@@ -4638,7 +4644,7 @@ html body #msb-loadbar{background:linear-gradient(90deg,var(--primary-cyan),var(
       calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   Chart.register(
     {id:'msbGlow',
-     beforeDatasetDraw:function(c,a){if(c.config.type!=='line')return;var d=c.data.datasets[a.index];c.ctx.save();c.ctx.shadowColor=d.borderColor;c.ctx.shadowBlur=light()?10:16;c.ctx.shadowOffsetY=6},
+     beforeDatasetDraw:function(c,a){if(c.config.type!=='line')return;var d=c.data.datasets[a.index];c.ctx.save();c.ctx.shadowColor=d.borderColor;c.ctx.shadowBlur=window.__msbMobile?4:(light()?10:16);c.ctx.shadowOffsetY=window.__msbMobile?3:6},
      afterDatasetDraw:function(c){if(c.config.type==='line')c.ctx.restore()}},
     {id:'msbCross',
      afterDatasetsDraw:function(c){
@@ -4676,7 +4682,7 @@ html body #msb-loadbar{background:linear-gradient(90deg,var(--primary-cyan),var(
   var last={};
   function replay(id){
     var c=get(id);if(calm||!c||!c.canvas||!c.canvas.offsetParent)return;
-    var n=Date.now();if(last[id]&&n-last[id]<6000)return;last[id]=n;c.reset();c.update();
+    var n=Date.now();if(last[id]&&(window.__msbMobile||n-last[id]<6000))return;last[id]=n;c.reset();c.update();
   }
   if('IntersectionObserver' in window){
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)replay(e.target.id)})},{threshold:.4});
@@ -4726,6 +4732,115 @@ html body :is(.sticky-top-container,#msb-top){backdrop-filter:var(--glass-blur)!
   html body :is(.stat-card,.chart-card,.module-card,.glass-panel){background-image:none}
 }
 </style>
+
+<!-- ===== MSB MOBILE CLARITY & PERFORMANCE — lapisan terakhir khusus ponsel/tablet (visual saja). Desktop tidak berubah. Aman dihapus utuh ===== -->
+<style id="msb-mobile-css">
+@keyframes msbPing{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.3);opacity:0}}
+@keyframes msbPingC{0%{transform:translate(-50%,-50%) scale(1);opacity:.8}100%{transform:translate(-50%,-50%) scale(2.3);opacity:0}}
+
+@media (max-width: 820px), (hover: none) and (pointer: coarse) and (max-width: 1100px){
+
+  /* ---------- 1. Token: kaca lebih pekat agar teks jelas di atas foto apa pun ---------- */
+  :root{
+    --glass-bg:rgba(13,19,38,.74);--glass-bg-hover:rgba(19,27,52,.82);
+    --bar-bg:rgba(10,15,30,.98);--sidebar-bg:rgba(12,18,34,.97);
+    --field-bg:rgba(255,255,255,.10);--hover-bg:rgba(255,255,255,.16);
+    --glass-border:rgba(255,255,255,.16);--glass-edge:rgba(255,255,255,.26);--glass-edge-hover:rgba(255,255,255,.40);
+    --glass-border-highlight:rgba(255,255,255,.34);
+    --glass-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.03),0 8px 20px -10px rgba(0,0,0,.55);
+    --glass-shadow-hover:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.04),0 10px 24px -10px rgba(0,0,0,.6);
+    --glass-blur:none;
+    --text-muted:#bcc7da;--text-accent:#e1e8f4;
+  }
+  body.light-theme{
+    --glass-bg:rgba(255,255,255,.82);--glass-bg-hover:rgba(255,255,255,.92);
+    --bar-bg:rgba(255,255,255,.98);--sidebar-bg:rgba(255,255,255,.97);
+    --field-bg:rgba(15,23,42,.06);--hover-bg:rgba(15,23,42,.10);
+    --glass-border:rgba(15,23,42,.10);--glass-edge:rgba(255,255,255,.92);--glass-edge-hover:#fff;
+    --glass-border-highlight:rgba(255,255,255,.95);
+    --glass-shadow:inset 0 1px 0 #fff,0 8px 20px -10px rgba(31,38,80,.28);
+    --glass-shadow-hover:inset 0 1px 0 #fff,0 10px 24px -10px rgba(31,38,80,.32);
+    --glass-blur:none;
+    --text-muted:#47536a;--text-accent:#2a3548;
+  }
+
+  /* ---------- 2. Blur latar belakang dihapus (biaya terbesar); permukaan sudah dipekatkan di atas ---------- */
+  html body *,html body *::before,html body *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  html body .msb-pal-box{background:linear-gradient(145deg,rgba(24,32,62,.98),rgba(10,14,30,.99))}
+  html body.light-theme .msb-pal-box{background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(240,244,252,.99))}
+  html body #msb-help .mh-box{background:rgba(18,24,42,.98)}
+  html body.light-theme #msb-help .mh-box{background:rgba(255,255,255,.98)}
+  html body .msb-pal-backdrop,html body #msb-help .mh-bd{background:rgba(2,4,12,.72)}
+  html body.light-theme .msb-pal-backdrop,html body.light-theme #msb-help .mh-bd{background:rgba(214,222,238,.72)}
+  html body .back-nav{background:rgba(15,20,36,.82)}
+  html body .msb-idle-kpis .k{background:rgba(255,255,255,.16)}
+  html body .sidebar-overlay{background:rgba(0,0,0,.6)}
+
+  /* ---------- 3. Latar: tenang, tanpa filter/blur/transform berat, kontras terjaga ---------- */
+  html body .nature-bg-img,html body.light-theme .nature-bg-img{inset:0;width:100%;height:100%;filter:none;transform:none;translate:none;transition:opacity 1.2s ease;will-change:opacity}
+  html body .nature-bg-img.is-active{transform:none}
+  html body .nature-bg-3d{display:none}
+  html body .nature-bg-scrim{background:
+    radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.5px) 0 0/30px 30px,
+    linear-gradient(180deg,rgba(6,10,24,.72),rgba(7,11,26,.58) 45%,rgba(4,7,16,.80))}
+  html body.light-theme .nature-bg-scrim{background:
+    radial-gradient(rgba(30,60,130,.05) 1px,transparent 1.5px) 0 0/30px 30px,
+    linear-gradient(180deg,rgba(240,245,255,.80),rgba(244,247,255,.66) 45%,rgba(232,239,252,.86))}
+  html body .nature-bg-scrim::after{inset:0;filter:none;mix-blend-mode:normal;opacity:.5;translate:none;transition:none;animation:none!important}
+  html body .dashboard-dimmed{filter:none!important;transform:none!important}
+  html body:has(#viewport-container.active) .nature-bg-layer{visibility:hidden}
+
+  /* ---------- 4. Kartu: tetap kaca bergradasi + garis aksen, tanpa lapisan sorot kursor ---------- */
+  html body #main-dashboard :is(.module-card,.stat-card,.chart-card,.msb-safe){
+    background-image:
+      linear-gradient(90deg,var(--acc),var(--acc2) 60%,transparent),
+      radial-gradient(110% 80% at 0% 0%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 62%);
+    background-size:100% 2px,100% 100%;background-repeat:no-repeat}
+  html body .ripple-fx{mix-blend-mode:normal;background:rgba(255,255,255,.28)}
+  html body.light-theme .ripple-fx{background:rgba(10,132,255,.2)}
+
+  /* ---------- 5. Animasi tak berhingga yang memicu repaint diganti versi transform/opacity ---------- */
+  html body:not(.perf-lite) :is(.msb-hero-title,.lg-title),
+  html body .loading-text,html body .msb-hero-tag,html body .login-card .content h2{animation:none!important}
+  html body:not(.perf-lite) .status-dot{animation:pulse 2.2s infinite!important}
+  html body:not(.perf-lite) .fab-trigger{animation:none!important}
+  html body .fab-trigger::after{display:block}
+  html body .cell-status-icon.delivered,html body.light-theme .cell-status-icon.delivered{animation:none!important;box-shadow:0 2px 6px rgba(48,209,88,.5)}
+  html body .cell-status-icon.delivered::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(48,209,88,.7);pointer-events:none;animation:msbPing 2.4s ease-out infinite}
+  html body .mini-status-badge.delivered i::before{box-shadow:none!important;border:2px solid rgba(48,209,88,.65);animation:msbPingC 2.4s ease-out infinite!important}
+  html body.fx-expressive:not(.perf-lite) .msb-rim{display:none!important}
+  html body .bg-glow,html body.light-theme .bg-glow{filter:none;mix-blend-mode:normal;animation:none;opacity:.3}
+  html body .blob-1{background:radial-gradient(closest-side,rgba(10,132,255,.75),transparent)}
+  html body .blob-2{background:radial-gradient(closest-side,rgba(48,209,88,.6),transparent)}
+  html body .blob-3{background:radial-gradient(closest-side,rgba(255,159,10,.55),transparent)}
+  html body #msb-fx :is(.fx-aurora,.fx-grid,.fx-ring,.fx-p){animation:none!important;will-change:auto}
+  html body #msb-fx .fx-p{display:none}
+
+  /* ---------- 6. Keterbacaan: ukuran huruf, kontras teks di atas foto, ruang untuk tombol melayang ---------- */
+  html body #main-dashboard .stat-card .stat-label{white-space:normal;font-size:.76rem;line-height:1.25}
+  html body #main-dashboard .stat-card .stat-sub{font-size:.7rem}
+  html body .mini-cal-days{font-size:.72rem}
+  html body .msb-recent .lbl,html body .msb-pg-info{text-shadow:0 1px 8px rgba(0,0,0,.55)}
+  html body.light-theme .msb-recent .lbl,html body.light-theme .msb-pg-info{text-shadow:0 1px 8px rgba(255,255,255,.8)}
+  html body #main-dashboard .msb-fav{width:30px;height:30px}
+  #main-dashboard .content-area{padding-bottom:84px}
+
+  /* Mode Performa otomatis tidak boleh mengembalikan blur di ponsel; layar pembuka yang sudah tersembunyi berhenti beranimasi */
+  html body.perf-lite{--glass-blur:none}
+  html body #loading-screen.hidden *{animation:none!important}
+
+  /* ---------- 7. Tinggi layar ponsel yang benar (bar alamat browser) ---------- */
+  #viewport-container,#curtain-container,.modern-sidebar{height:100dvh}
+}
+</style>
+<script id="msb-mobile-js">
+/* Khusus ponsel: grafik memakai piksel maksimal 2x (layar 3x tidak perlu 9x piksel) */
+(function(){
+  if(!window.__msbMobile)return;
+  try{if(window.Chart)Chart.defaults.devicePixelRatio=Math.min(window.devicePixelRatio||1,2)}catch(e){}
+})();
+</script>
+<!-- ===== AKHIR MSB MOBILE CLARITY & PERFORMANCE ===== -->
 
 </body>
 </html>
